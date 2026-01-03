@@ -70,14 +70,18 @@ async function getMeevoToken() {
   return cachedToken;
 }
 
-app.post('/find-soonest', async (req, res) => {
-  // HARD-CODED: Always scan from NOW to 3 days out
-  const today = new Date();
-  const threeDaysLater = new Date();
-  threeDaysLater.setDate(today.getDate() + 3);
+// Helper to get date in Arizona timezone (America/Phoenix)
+function getArizonaDate(daysOffset = 0) {
+  const now = new Date();
+  const arizona = new Date(now.toLocaleString('en-US', { timeZone: 'America/Phoenix' }));
+  arizona.setDate(arizona.getDate() + daysOffset);
+  return arizona.toISOString().split('T')[0];
+}
 
-  const startDate = today.toISOString().split('T')[0];
-  const endDate = threeDaysLater.toISOString().split('T')[0];
+app.post('/find-soonest', async (req, res) => {
+  // HARD-CODED: Always scan from NOW (Arizona time) to 3 days out
+  const startDate = getArizonaDate(0);
+  const endDate = getArizonaDate(3);
 
   // HARD-CODED: Default service (haircut)
   const serviceId = DEFAULT_SERVICE_ID;
